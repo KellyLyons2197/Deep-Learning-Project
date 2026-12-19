@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Downloaded data (re-created by src/data.py)
+data/raw/
+
+# Trained model weights (too large for git)
+models/
+
+# Notebooks / OS
+.ipynb_checkpoints/
+.DS_Store
