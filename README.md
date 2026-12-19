@@ -56,7 +56,7 @@ uv run streamlit run app.py
 
 The app opens at http://localhost:8501. On first run it downloads the fine-tuned
 model (~500 MB) from the Hugging Face Hub:
-[HF_USERNAME/fed-tone-roberta](https://huggingface.co/HF_USERNAME/fed-tone-roberta).
+[kjl2197/fed-tone-roberta](https://huggingface.co/kjl2197/fed-tone-roberta).
 No GPU is needed for the demo.
 
 The app has three tabs:

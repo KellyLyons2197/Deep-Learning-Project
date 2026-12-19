@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from data import LABEL_NAMES, SEEDS, download, load_split  # noqa: E402
 from prepare_recent import split_sentences  # noqa: E402
 
-HF_MODEL_ID = "HF_USERNAME/fed-tone-roberta"  # <- replace with your Hugging Face repo
+HF_MODEL_ID = "kjl2197/fed-tone-roberta"  # <- replace with your Hugging Face repo
 LOCAL_MODEL_DIR = Path(os.environ.get("FED_MODEL_DIR", ROOT / "models" / "roberta-base_lr2e-05_bs16"))
 MODEL_SOURCE = str(LOCAL_MODEL_DIR) if (LOCAL_MODEL_DIR / "config.json").exists() else HF_MODEL_ID
 RESULTS = ROOT / "results"
