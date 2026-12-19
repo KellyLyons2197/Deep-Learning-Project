@@ -25,6 +25,13 @@ authors' three train/test splits.
 
 ## Results
 
-| Model | Macro-F1 (mean of 3 splits) |
+| Model | Macro-F1 (mean ± std, 3 splits) |
 |---|---|
-| TF-IDF + logistic regression | _fill in_ |
+| FinBERT, zero-shot (sentiment mapped to stance) | 0.467 |
+| TF-IDF + logistic regression | 0.580 ± 0.004 |
+| DistilRoBERTa, fine-tuned (lr 2e-5) | 0.629 ± 0.017 |
+| RoBERTa-base, fine-tuned (lr 5e-5) | 0.641 ± 0.037 |
+| RoBERTa-base, fine-tuned (lr 1e-5) | 0.657 ± 0.010 |
+| **RoBERTa-base, fine-tuned (lr 2e-5)** | **0.668 ± 0.008** |
+
+Learning rate chosen by validation macro-F1 (2e-5: 0.700 vs 0.677 / 0.687).
