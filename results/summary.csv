@@ -1,0 +1,7 @@
+model,lr,macro_f1,macro_f1_std,weighted_f1,accuracy,val_macro_f1,run_name
+"FinBERT, zero-shot",,0.4666,0.0069,0.4885,0.4776,,
+TF-IDF + logistic regression,,0.5797,0.0038,0.5992,0.5973,,
+DistilRoBERTa (lr 2e-5),2e-05,0.6289,0.0174,0.6471,0.6457,0.6614,distilroberta-base_lr2e-05_bs16
+RoBERTa-base (lr 5e-5),5e-05,0.6409,0.0372,0.6569,0.6541,0.6875,roberta-base_lr5e-05_bs16
+RoBERTa-base (lr 1e-5),1e-05,0.6568,0.0102,0.6723,0.6688,0.6773,roberta-base_lr1e-05_bs16
+RoBERTa-base (lr 2e-5),2e-05,0.6677,0.0084,0.6801,0.6772,0.6999,roberta-base_lr2e-05_bs16
