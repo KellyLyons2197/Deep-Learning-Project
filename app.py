@@ -2,8 +2,9 @@
 
     uv run streamlit run app.py
 
-Needs the fine-tuned model in models/roberta-base_lr2e-05_bs16/
-(created by `python src/train.py --model roberta-base --lr 2e-5 --save-model`).
+Uses the fine-tuned model in models/roberta-base_lr2e-05_bs16/ if it exists
+(created by `python src/train.py --model roberta-base --lr 2e-5 --save-model`);
+otherwise downloads the same model from the Hugging Face Hub (HF_MODEL_ID).
 """
 
 import html
@@ -21,7 +22,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from data import LABEL_NAMES, SEEDS, download, load_split  # noqa: E402
 from prepare_recent import split_sentences  # noqa: E402
 
-MODEL_DIR = Path(os.environ.get("FED_MODEL_DIR", ROOT / "models" / "roberta-base_lr2e-05_bs16"))
+HF_MODEL_ID = "HF_USERNAME/fed-tone-roberta"  # <- replace with your Hugging Face repo
+LOCAL_MODEL_DIR = Path(os.environ.get("FED_MODEL_DIR", ROOT / "models" / "roberta-base_lr2e-05_bs16"))
+MODEL_SOURCE = str(LOCAL_MODEL_DIR) if (LOCAL_MODEL_DIR / "config.json").exists() else HF_MODEL_ID
 RESULTS = ROOT / "results"
 FIGURES = RESULTS / "figures"
 COLORS = {"dovish": "#257de0", "hawkish": "#f47230", "neutral": "#8c8c8c"}
@@ -41,8 +44,8 @@ st.set_page_config(page_title="Fed Tone Classifier", layout="wide")
 @st.cache_resource
 def load_roberta():
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
-    tok = AutoTokenizer.from_pretrained(MODEL_DIR)
-    model = AutoModelForSequenceClassification.from_pretrained(MODEL_DIR).eval()
+    tok = AutoTokenizer.from_pretrained(MODEL_SOURCE)
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL_SOURCE).eval()
     return tok, model
 
 
@@ -113,9 +116,13 @@ tab_try, tab_results, tab_recent = st.tabs(
     ["Try a statement", "Model results", "Recent statements (2024-2026)"])
 
 with tab_try:
-    if not (MODEL_DIR / "config.json").exists():
-        st.error(f"Trained model not found in `{MODEL_DIR}`. Train it first:\n\n"
-                 "`python src/train.py --model roberta-base --lr 2e-5 --save-model`")
+    try:
+        with st.spinner("Loading the model (first run downloads it, ~500 MB)..."):
+            load_roberta()
+    except Exception as e:
+        st.error(f"Could not load the model from `{MODEL_SOURCE}` ({e}).\n\n"
+                 "Either train it locally (`python src/train.py --model roberta-base "
+                 "--lr 2e-5 --save-model`) or check HF_MODEL_ID in app.py.")
         st.stop()
 
     text = st.text_area("Paste an FOMC statement or a few sentences", EXAMPLE, height=160)
