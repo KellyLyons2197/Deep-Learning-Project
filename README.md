@@ -9,6 +9,9 @@ statements, minutes and press conferences as **hawkish** (leaning toward tighter
 policy), **dovish** (leaning toward looser policy) or **neutral**, compares it with
 two baselines, and tests whether it still works on new 2024-2026 statements.
 
+**To run the demo: see [How to run (step by step)](#how-to-run-step-by-step)** -
+no GPU needed, about 10 minutes.
+
 ![Model comparison](results/figures/model_comparison.png)
 
 ## Results
@@ -43,55 +46,119 @@ statements than on the original data, likely because recent hawkish sentences
 use "strong economy" wording that plain sentiment also catches. The recent set is
 small and contains repeated boilerplate, so small differences are not reliable.
 
-## Quick start: run the demo
+## How to run (step by step)
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.12+.
+Everything below runs on a normal laptop (Mac, Windows or Linux). **No GPU and no
+retraining are needed**: the fine-tuned model is downloaded automatically from
+the Hugging Face Hub ([kjl2197/fed-tone-roberta](https://huggingface.co/kjl2197/fed-tone-roberta)).
+Total time: about 10 minutes, mostly downloads.
+
+### Step 1. Install uv (skip if you already have it)
+
+[uv](https://docs.astral.sh/uv/) manages Python and all packages for this project.
+It also installs the right Python version (3.12+) by itself.
+
+```bash
+# macOS / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Close and reopen the terminal afterwards, then check: `uv --version`
+
+### Step 2. Get the code
 
 ```bash
 git clone https://github.com/KellyLyons2197/Deep-Learning-Project.git
 cd Deep-Learning-Project
+```
+
+### Step 3. Install the dependencies
+
+```bash
 uv sync
+```
+
+This creates a local virtual environment (`.venv/`) with PyTorch, transformers,
+Streamlit, etc. It takes 2-5 minutes the first time (PyTorch is large).
+
+### Step 4. Start the demo app
+
+```bash
 uv run streamlit run app.py
 ```
 
-The app opens at http://localhost:8501. On first run it downloads the fine-tuned
-model (~500 MB) from the Hugging Face Hub:
-[kjl2197/fed-tone-roberta](https://huggingface.co/kjl2197/fed-tone-roberta).
-No GPU is needed for the demo.
+Your browser opens at **http://localhost:8501** (if not, open the URL printed in
+the terminal). The first time, the app shows *"Loading the model..."* while it
+downloads the model (~500 MB, about a minute); after that it starts instantly.
+To stop the app, press **Ctrl + C** in the terminal.
 
-The app has three tabs:
-- **Try a statement**: paste any Fed statement; get a label and confidence per
-  sentence, an overall tone score (-1 dovish to +1 hawkish), and the words that
-  drove each prediction (occlusion: drop each word, measure the confidence change).
-- **Model results**: the results table and figures.
-- **Recent statements (2024-2026)**: per-sentence predictions on the new test set.
+### Step 5. What to try in the app
 
-## Reproduce the results
+1. **Try a statement** tab: the box is pre-filled with part of the September
+   2025 FOMC statement (a rate cut). You should see a **tone score of about
+   -0.25** (leaning dovish), with "...lower the target range..." labeled
+   **dovish** and "Inflation has moved up..." labeled **hawkish**.
+2. Replace the text with your own, e.g. *"The Committee decided to raise the
+   target range for the federal funds rate. Inflation remains elevated."*
+   The tone score should turn positive (hawkish).
+3. Under **"Why did the model decide that?"**, pick a sentence to see which words
+   drove the prediction (darker = more important).
+4. Tick **"Also show the baselines"** to compare with TF-IDF and FinBERT (the
+   first time, this downloads FinBERT, ~440 MB, and the original dataset).
+5. **Model results** tab: results table and figures.
+6. **Recent statements (2024-2026)** tab: pick a statement to see each sentence,
+   my label, and every model's prediction.
+
+### Troubleshooting
+
+- **`uv: command not found`**: reopen the terminal after installing uv (Step 1).
+- **Port already in use**: Streamlit then picks another port (e.g. 8502); open
+  the URL printed in the terminal.
+- **Model download fails**: check the internet connection and that
+  https://huggingface.co/kjl2197/fed-tone-roberta opens in a browser. The app
+  always prefers a local model in `models/roberta-base_lr2e-05_bs16/` if one
+  exists, so training it yourself (below) also works.
+
+## Reproduce the results (optional)
+
+All results are already committed in `results/`, so this is only needed to
+re-create them. Re-running a script overwrites its result file
+(`train.py` also appends a row to `results/experiments.csv`).
+
+**On a laptop (CPU is fine):**
 
 ```bash
 uv run python src/data.py              # download the dataset into data/raw/
 uv run python src/baseline_tfidf.py    # baseline 1 -> results/tfidf.json
 uv run python src/baseline_finbert.py  # baseline 2 -> results/finbert.json
+uv run python src/plots.py             # figures -> results/figures/, results/summary.csv
+uv run python src/evaluate_recent.py --model-dir kjl2197/fed-tone-roberta
+                                       # 2024-2026 test set -> results/recent.json
 ```
 
-Fine-tuning needs a GPU (I used a free Google Colab T4, about 10 minutes per run):
+(`evaluate_recent.py` uses the local model by default; `--model-dir` points it
+at the Hugging Face copy instead.)
 
-```bash
-python src/train.py --model roberta-base --lr 2e-5 --save-model   # best model
-python src/train.py --model roberta-base --lr 1e-5
-python src/train.py --model roberta-base --lr 5e-5
-python src/train.py --model distilroberta-base --lr 2e-5
+**Fine-tuning needs a GPU.** I used a free Google Colab T4 (Runtime -> Change
+runtime type -> T4 GPU), about 10 minutes per run. Colab already has PyTorch and
+transformers installed, so in a notebook:
+
+```python
+!git clone https://github.com/KellyLyons2197/Deep-Learning-Project.git
+%cd /content/Deep-Learning-Project
+!python src/data.py
+!python src/train.py --model roberta-base --lr 2e-5 --save-model   # best model
+!python src/train.py --model roberta-base --lr 1e-5
+!python src/train.py --model roberta-base --lr 5e-5
+!python src/train.py --model distilroberta-base --lr 2e-5
 ```
 
 Each run writes `results/runs/<run>.json` (per-split metrics and per-epoch
-history) and adds a row to `results/experiments.csv`. `--save-model` saves the
-first split's model to `models/` (not committed; too large for git).
-
-```bash
-uv run python src/plots.py              # figures -> results/figures/, summary.csv
-uv run python src/prepare_recent.py     # recent statements -> data/recent_fomc.csv
-uv run python src/evaluate_recent.py    # score models on the recent set
-```
+history). `--save-model` saves the first split's model to
+`models/roberta-base_lr2e-05_bs16/` (not committed; too large for git).
 
 ## Methods
 
