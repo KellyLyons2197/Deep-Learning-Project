@@ -1,10 +1,15 @@
 # Coding agent log
-
 One entry per session: what I asked for, what worked, what I had to fix.
-This feeds the "use of coding agents" section of the report.
 
-## Dec 19 - Day 1 (data loading + TF-IDF baseline)
-- Tool:
-- Asked for:
+## Data loading + TF-IDF baseline
+- Tool: Claude
+- Asked for: a data loader and a TF-IDF + logistic regression baseline for the FOMC hawkish/dovish dataset
 - What worked:
-- What I changed / what it got wrong:
+  - Before writing code, I cloned the dataset repo and looked at the real file
+    layout (24 train + 24 test Excel files: different sources and 3 random seeds).
+    It picked the "combine" files and the 3-seed setup to match the paper, which
+    I wouldn't have figured out as quickly on my own.
+  - It ran both scripts itself before giving them to me, and reported the
+    baseline score (macro-F1 ≈ 0.58), so I had a number to check against.
+  - It respected that I commit my own code: so it gave me files to review and run on my own
+    instead of pushing to my repo.
