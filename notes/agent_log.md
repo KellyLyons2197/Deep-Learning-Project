@@ -13,3 +13,6 @@ One entry per session: what I asked for, what worked, what I had to fix.
     baseline score (macro-F1 ≈ 0.58), so I had a number to check against.
   - It respected that I commit my own code: so it gave me files to review and run on my own
     instead of pushing to my repo.
+- What I fixed:
+  - Files had to be reorganized on my local computer
+  - Sandbox couldn't download from the web, so tested it with a clone copy of the data. I still need to confirm the downloaded step works on my machine
