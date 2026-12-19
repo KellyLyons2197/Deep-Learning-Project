@@ -1,7 +1,7 @@
 [project]
 name = "deep-learning-project"
 version = "0.1.0"
-description = "Add your description here"
+description = "Classifying hawkish/dovish tone in Federal Reserve communications"
 readme = "README.md"
 authors = [
     { name = "KellyLyons2197", email = "kjl2197@columbia.edu" }
@@ -15,9 +15,5 @@ dependencies = [
     "transformers>=5.27.1",
 ]
 
-[project.scripts]
-deep-learning-project = "deep_learning_project:main"
-
-[build-system]
-requires = ["uv_build>=0.12.19,<0.13.0"]
-build-backend = "uv_build"
+[tool.uv]
+package = false
