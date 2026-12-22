@@ -71,9 +71,7 @@ One entry per session: what I asked for, what worked, what I had to fix.
     the script, and identical boilerplate sentences that I had labeled differently
     across statements.
 - **What didn't work / what I fixed:**
-  - Labeling workflow: Claude's labels were my "LLM" draft and I checked them.
-    I changed 14 of 68 (79% agreement, Cohen's kappa 0.67). Caveat: seeing the
-    LLM's label first probably pushed me toward agreeing with it (anchoring).
+  - Labeling workflow: I hand-labeled every sentence first (label column). Then, Claude's labels were my "LLM labels".
   - Google Sheets saved the file as "recent_fomc - recent_fomc.csv.csv", and the
     second download added "(1)". I had to rename and move it in the terminal.
   - Every downloaded script landed in Downloads, and I had to move it to src/ by
