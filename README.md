@@ -32,8 +32,7 @@ The learning rate was chosen by validation macro-F1 (2e-5: 0.700, vs 0.677 for
 1e-5 and 0.687 for 5e-5).
 
 **New data (2024-2026).** I built a small test set from 6 recent FOMC statements
-(68 sentences), labeled with LLM assistance and checked by hand
-(79% agreement with the LLM, Cohen's kappa 0.67):
+(68 sentences), hand labeled by me, and compafed with independent LLM labels (Claude with 79% agreement).
 
 | Model | Recent macro-F1 | Original macro-F1 |
 |---|---|---|
